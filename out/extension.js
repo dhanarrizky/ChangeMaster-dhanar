@@ -120,6 +120,7 @@ function activate(context) {
     const codeLensReg = vscode.languages.registerCodeLensProvider({ scheme: 'file' }, codeLens);
     // ── Initial state ─────────────────────────────────────────────────────────
     vscode.commands.executeCommand('setContext', 'changemaster.hasPendingChanges', false);
+    vscode.commands.executeCommand('setContext', 'changemaster.isTrackingEnabled', true);
     showToolbar(false);
     // ── Commands ──────────────────────────────────────────────────────────────
     const cmds = [
@@ -166,12 +167,28 @@ function activate(context) {
         vscode.commands.registerCommand('changemaster.toggleTracking', () => {
             const next = !tracker.isTrackingEnabled();
             tracker.setTrackingEnabled(next);
+            vscode.commands.executeCommand('setContext', 'changemaster.isTrackingEnabled', next);
             if (!next) {
                 vscode.window.visibleTextEditors.forEach(e => decorations.clearEditor(e));
                 vscode.commands.executeCommand('setContext', 'changemaster.hasPendingChanges', false);
                 showToolbar(false);
             }
             vscode.window.showInformationMessage(`ChangeMaster: Tracking ${next ? 'enabled ✓' : 'disabled ✗'}`);
+            updateStatusBar(tracker);
+        }),
+        vscode.commands.registerCommand('changemaster.enableTracking', () => {
+            tracker.setTrackingEnabled(true);
+            vscode.commands.executeCommand('setContext', 'changemaster.isTrackingEnabled', true);
+            vscode.window.showInformationMessage('ChangeMaster: Tracking enabled ✓');
+            updateStatusBar(tracker);
+        }),
+        vscode.commands.registerCommand('changemaster.disableTracking', () => {
+            tracker.setTrackingEnabled(false);
+            vscode.commands.executeCommand('setContext', 'changemaster.isTrackingEnabled', false);
+            vscode.window.visibleTextEditors.forEach(e => decorations.clearEditor(e));
+            vscode.commands.executeCommand('setContext', 'changemaster.hasPendingChanges', false);
+            showToolbar(false);
+            vscode.window.showInformationMessage('ChangeMaster: Tracking disabled ✗');
             updateStatusBar(tracker);
         }),
         vscode.commands.registerCommand('changemaster.clearBaseline', () => {
