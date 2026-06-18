@@ -1,0 +1,237 @@
+{
+  "name": "changemaster-dhanar",
+  "displayName": "ChangeMaster-dhanar",
+  "description": "Real-time Accept/Reject code change tracking with inline decorations and CodeLens \u2014 no Git, no AI.",
+  "version": "1.0.0",
+  "publisher": "dhanar",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Formatters"
+  ],
+  "keywords": [
+    "diff",
+    "accept",
+    "reject",
+    "change tracking",
+    "inline edit"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "changemaster.acceptChange",
+        "title": "\u2713 Accept Change",
+        "category": "ChangeMaster"
+      },
+      {
+        "command": "changemaster.rejectChange",
+        "title": "\u2717 Reject Change",
+        "category": "ChangeMaster"
+      },
+      {
+        "command": "changemaster.acceptAtCursor",
+        "title": "\u2713 Accept Current Change",
+        "category": "ChangeMaster"
+      },
+      {
+        "command": "changemaster.rejectAtCursor",
+        "title": "\u2717 Reject Current Change",
+        "category": "ChangeMaster"
+      },
+      {
+        "command": "changemaster.acceptAll",
+        "title": "\u2713 Accept All Changes",
+        "category": "ChangeMaster",
+        "icon": "$(check-all)"
+      },
+      {
+        "command": "changemaster.rejectAll",
+        "title": "\u2717 Reject All Changes",
+        "category": "ChangeMaster",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "changemaster.navigatePrev",
+        "title": "\u2190 Previous Change",
+        "category": "ChangeMaster",
+        "icon": "$(arrow-up)"
+      },
+      {
+        "command": "changemaster.navigateNext",
+        "title": "\u2192 Next Change",
+        "category": "ChangeMaster",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "changemaster.toggleTracking",
+        "title": "Toggle Change Tracking",
+        "category": "ChangeMaster"
+      },
+      {
+        "command": "changemaster.clearBaseline",
+        "title": "Reset Baseline",
+        "category": "ChangeMaster"
+      },
+      {
+        "command": "changemaster.refreshExplorer",
+        "title": "Refresh",
+        "category": "ChangeMaster",
+        "icon": "$(refresh)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "changemaster-sidebar",
+          "title": "ChangeMaster",
+          "icon": "$(diff-multiple)"
+        }
+      ]
+    },
+    "views": {
+      "changemaster-sidebar": [
+        {
+          "id": "changemaster.changesExplorer",
+          "name": "Changes Explorer",
+          "icon": "$(diff-multiple)",
+          "contextualTitle": "ChangeMaster \u2014 Pending Changes"
+        }
+      ]
+    },
+    "menus": {
+      "editor/title": [
+        {
+          "command": "changemaster.navigatePrev",
+          "group": "navigation@1",
+          "when": "changemaster.hasPendingChanges"
+        },
+        {
+          "command": "changemaster.navigateNext",
+          "group": "navigation@2",
+          "when": "changemaster.hasPendingChanges"
+        },
+        {
+          "command": "changemaster.acceptAll",
+          "group": "navigation@3",
+          "when": "changemaster.hasPendingChanges"
+        },
+        {
+          "command": "changemaster.rejectAll",
+          "group": "navigation@4",
+          "when": "changemaster.hasPendingChanges"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "changemaster.refreshExplorer",
+          "when": "view == changemaster.changesExplorer",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "changemaster.acceptAll",
+          "group": "changemaster@1",
+          "when": "editorFocus"
+        },
+        {
+          "command": "changemaster.rejectAll",
+          "group": "changemaster@2",
+          "when": "editorFocus"
+        },
+        {
+          "command": "changemaster.toggleTracking",
+          "group": "changemaster@3",
+          "when": "editorFocus"
+        },
+        {
+          "command": "changemaster.clearBaseline",
+          "group": "changemaster@4",
+          "when": "editorFocus"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "changemaster.acceptAll",
+        "key": "ctrl+shift+a",
+        "mac": "cmd+shift+a",
+        "when": "editorFocus"
+      },
+      {
+        "command": "changemaster.rejectAll",
+        "key": "ctrl+shift+z",
+        "mac": "cmd+shift+z",
+        "when": "editorFocus"
+      },
+      {
+        "command": "changemaster.navigateNext",
+        "key": "alt+]",
+        "when": "editorFocus && changemaster.hasPendingChanges"
+      },
+      {
+        "command": "changemaster.navigatePrev",
+        "key": "alt+[",
+        "when": "editorFocus && changemaster.hasPendingChanges"
+      }
+    ],
+    "configuration": {
+      "title": "ChangeMaster",
+      "properties": {
+        "changemaster.debounceMs": {
+          "type": "number",
+          "default": 200,
+          "minimum": 50,
+          "maximum": 2000,
+          "description": "Debounce delay in ms."
+        },
+        "changemaster.enableOnStartup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable tracking automatically on startup."
+        },
+        "changemaster.showCodeLens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show Accept/Reject CodeLens above each change."
+        },
+        "changemaster.highlightAdded": {
+          "type": "string",
+          "default": "rgba(0,200,100,0.20)",
+          "description": "Background color for added text."
+        },
+        "changemaster.highlightDeleted": {
+          "type": "string",
+          "default": "rgba(220,50,50,0.25)",
+          "description": "Background color for deleted text."
+        },
+        "changemaster.highlightModified": {
+          "type": "string",
+          "default": "rgba(230,180,0,0.20)",
+          "description": "Background color for modified text."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0",
+    "eslint": "^8.55.0",
+    "typescript": "^5.3.2"
+  }
+}
